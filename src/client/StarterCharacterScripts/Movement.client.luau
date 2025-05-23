@@ -1,13 +1,13 @@
 local RunService = game:GetService("RunService")
 local CollectionService = game:GetService("CollectionService")
-local Gizmos = require(game:GetService("StarterPlayer"):WaitForChild("StarterPlayerScripts"):WaitForChild("Gizmo"))
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Gizmos = require(ReplicatedStorage.Shared.Gizmo)
 local Players = game:GetService("Players")
 local player = Players.LocalPlayer
-local controls = require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule")):GetControls()
+local controls = require(ReplicatedStorage.Shared.PlayerModule):GetControls()
 local character = player.Character or script.Parent.Parent or player.CharacterAdded:Wait()
 local humanoid = character:WaitForChild("Humanoid")
 local root = character:WaitForChild("HumanoidRootPart")
-local cam = workspace.CurrentCamera
 
 local MAX_VELOCITY_AIR = 2.2
 local MAX_VELOCITY_GROUND = 21.5
@@ -95,9 +95,10 @@ local function shouldSurf()
 	if #boxResult > 0 then
 		return boxResult[1]:HasTag("Surf")
 	end
+	return false
 end
 
-local function clipVelocity(normal, overbounce, delta)
+local function clipVelocity(normal, overbounce)
 	local correctionAmount = 0
 	local correctionDir = Vector3.zero
 	local moveVector = normalizeVector(root.AssemblyLinearVelocity)
@@ -129,7 +130,7 @@ local function updateVelocityGround(wishDir, delta)
 		velocity *= math.max(speed - drop, 0) / speed
 	end
 
-	clipVelocity(getFloorNormal(), 1, delta)
+	clipVelocity(getFloorNormal(), 1)
 	return accelerate(wishDir, MAX_VELOCITY_GROUND, delta)
 end
 
@@ -139,7 +140,7 @@ local function updateVelocityAir(wishDir, delta)
 	end
 	local acceledVel = accelerate(wishDir, MAX_VELOCITY_AIR, delta)
 	if isOnWall() then
-		clipVelocity(getWallNormal(), 1, delta)
+		clipVelocity(getWallNormal(), 1)
 		if shouldSurf() then
 			humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
 		end
@@ -211,7 +212,7 @@ local function debugDraw(delta)
 	Gizmos.setScale(4)
 	if controls:GetMoveVector().Magnitude > 0.01 then
 		Gizmos.setColor3(Color3.new(0, 0, 1))
-		Gizmos.drawArrow(root.Position, root.Position + (debugMoveVector * 5), 0.5, 2, 10)
+		Gizmos.drawArrow(root.Position, root.Position + (debugMoveVector * 5))
 	end
 end
 

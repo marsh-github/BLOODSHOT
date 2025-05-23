@@ -34,7 +34,7 @@ local function IsFirstPerson()
 end
 
 -- Main loop: apply GoldSrc-style filtered input if in first-person
-run_service.RenderStepped:Connect(function(delta_time)
+run_service.RenderStepped:Connect(function()
 	if not IsFirstPerson() then
 		return
 	end
