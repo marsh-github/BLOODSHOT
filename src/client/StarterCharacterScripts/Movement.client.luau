@@ -9,7 +9,7 @@ local character = player.Character or script.Parent.Parent or player.CharacterAd
 local humanoid = character:WaitForChild("Humanoid")
 local root = character:WaitForChild("HumanoidRootPart")
 
-local VELOCITY_CLAMP_VALUE = 50 -- Velocity speed cap, even while bhopping
+local VELOCITY_CLAMP_VALUE = 80 -- Velocity speed cap, even while bhopping
 local MAX_VELOCITY_AIR = 2.2
 local MAX_VELOCITY_GROUND = 21.5
 local STOP_SPEED = 5.4
@@ -165,7 +165,11 @@ local function processMovement(delta)
 	local velocityHumanoid = velocity * Vector3.new(1, 0, 1)
 	local clampedSpeed = math.min(velocityHumanoid.Magnitude, VELOCITY_CLAMP_VALUE)
 	humanoid.WalkSpeed = clampedSpeed
-	player:Move(velocityHumanoid.Unit * clampedSpeed)
+	if velocityHumanoid.Magnitude > 0 then
+		player:Move(velocityHumanoid.Unit * clampedSpeed)
+	else
+		player:Move(Vector3.zero)
+	end
 end
 
 local function crouch()
