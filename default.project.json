@@ -22,9 +22,14 @@
     },
 
     "StarterPlayer": {
+      "StarterCharacterScripts": {
+        "Client": {
+          "$path": "src/client/StarterCharacterScripts"
+        }
+      },
       "StarterPlayerScripts": {
         "Client": {
-          "$path": "src/client"
+          "$path": "src/client/StarterPlayerScripts"
         }
       }
     },
