@@ -23,7 +23,7 @@ remote.OnClientEvent:Connect(function(sounds, gui)
 				local lp_gui = game.ReplicatedStorage[gui_name]
 
 				if lp_gui then
-					local gui_clone = gui:Clone()
+					local gui_clone = lp_gui:Clone()
 					gui_clone.Parent = game.Players.LocalPlayer.PlayerGui
 				end
 			end
