@@ -11,7 +11,7 @@ game.Players.PlayerAdded:Connect(function(player)
 	player.CharacterAdded:Connect(function(character)
 		character:WaitForChild("HumanoidRootPart")
 
-		-- First Speed Test
+		--! First Speed Test
 		spawn(function()
 			local average
 			local samples = { Vector3.new(0, 0, 0) }
@@ -49,7 +49,7 @@ game.Players.PlayerAdded:Connect(function(player)
 			end
 		end)
 
-		-- Second Speed Test
+		--! Second Speed Test
 		local test_duration = 2 -- This is the amount of time we want to wait in between collecting character positions
 		spawn(function()
 			while task.wait() do
@@ -82,9 +82,10 @@ game.Players.PlayerAdded:Connect(function(player)
 
 		local void: boolean = false
 
-		-- Void test
+		--! Void test
 		spawn(function()
 			local humanoid_root_part = character.HumanoidRootPart
+			local humanoid = character:WaitForChild("Humanoid")
 			local min_height = game.Workspace.FallenPartsDestroyHeight
 
 			while task.wait() do
@@ -102,6 +103,17 @@ game.Players.PlayerAdded:Connect(function(player)
 
 				local result = workspace:Raycast(ray_origin, ray_direction, ray_parameters)
 
+				-- Skip void check if climbing, jumping, or swimming
+				local state = humanoid:GetState()
+				if
+					state == Enum.HumanoidStateType.Climbing
+					or state == Enum.HumanoidStateType.Jumping
+					or state == Enum.HumanoidStateType.Swimming
+				then
+					void = false
+					continue
+				end
+
 				if not result and velocity.Y > -5 then
 					void = true
 				else
@@ -110,12 +122,13 @@ game.Players.PlayerAdded:Connect(function(player)
 			end
 		end)
 
-		-- Air test
+		--! Air test
 		spawn(function()
 			local fly_start_time = nil
 			local last_ground_time = tick()
 
 			local humanoid_root_part = character.HumanoidRootPart
+			local humanoid = character:WaitForChild("Humanoid")
 
 			while task.wait() do
 				if not humanoid_root_part.Parent then
@@ -131,6 +144,18 @@ game.Players.PlayerAdded:Connect(function(player)
 				ray_parameters.FilterType = Enum.RaycastFilterType.Exclude
 
 				local result = workspace:Raycast(ray_origin, ray_direction, ray_parameters)
+
+				local state = humanoid:GetState()
+				-- Skip air/fly check if climbing, jumping, or swimming
+				if
+					state == Enum.HumanoidStateType.Climbing
+					or state == Enum.HumanoidStateType.Jumping
+					or state == Enum.HumanoidStateType.Swimming
+				then
+					fly_start_time = nil
+					last_ground_time = tick()
+					continue
+				end
 
 				if result then
 					last_ground_time = tick()
