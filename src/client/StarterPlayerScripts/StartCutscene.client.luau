@@ -1,5 +1,6 @@
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local camera = workspace.CurrentCamera
 local _SYNC = require(ReplicatedStorage.Shared._SYNC) or require(ReplicatedStorage.Shared:WaitForChild("_SYNC"))
 local cutscenes_folder = ReplicatedStorage.Cutscenes or ReplicatedStorage:WaitForChild("Cutscenes")
 local start_cutscene_folder = cutscenes_folder.Start or cutscenes_folder:WaitForChild("Start")
@@ -639,10 +640,14 @@ _SYNC:OnChanged("YZ_LOADED_FINISH_").Event:Connect(function()
 
 		task.wait(9)
 
+		local wind_left = workspace.LeftEar.wind_left or workspace:WaitForChild("LeftEar").wind_left
+		local wind_right = workspace.RightEar.wind_right or workspace:WaitForChild("RightEar").wind_right
+
 		local connection: RBXScriptConnection
 		connection = RunService.RenderStepped:Connect(function()
-			if game.Workspace.Ambience.Volume > 0 then
-				game.Workspace.Ambience.Volume -= 0.001
+			if wind_left.Volume > 0 or wind_right.Volume > 0 then
+				local new_volume = _SYNC.YZ_AMBIENT_VOLUME_ - 0.001
+				_SYNC.YZ_AMBIENT_VOLUME_ = new_volume
 			else
 				connection:Disconnect()
 			end
@@ -651,7 +656,7 @@ _SYNC:OnChanged("YZ_LOADED_FINISH_").Event:Connect(function()
 		local connection2: RBXScriptConnection
 		connection2 = RunService.RenderStepped:Connect(function()
 			if ethan_character_sound.Volume > 0 then
-				game.Workspace.Ambience.Volume -= 0.001
+				ethan_character_sound.Volume -= 0.001
 			else
 				connection2:Disconnect()
 			end

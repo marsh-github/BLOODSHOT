@@ -11,6 +11,7 @@ local CORE_LOCKED = {
 
 local _SYNC_DATA = {
 	YZ_SHOW_SPEED_ = true,
+	YZ_LOADED_FINISH_ = false,
 	YZ_INTRO_FINISH_ = false,
 }
 
@@ -38,7 +39,9 @@ local function ReleaseLock()
 end
 
 local _SYNC = setmetatable({}, {
-	__index = _SYNC_DATA,
+	__index = function(_, k)
+		return _SYNC_DATA[k]
+	end,
 	__newindex = function(_, k, v)
 		if CORE_LOCKED[k] then
 			warn("[_SYNC] Attempt to modify CoreLocked (read-only) key: " .. tostring(k))
@@ -103,7 +106,20 @@ function _SYNC:OnChanged(key)
 	return events[key]
 end
 
+--[[
+	SafeSet is depricated. Use regular table indexing instead.
+
+	SafeSet
+	Safely sets an index (key: any) to a value (value: any) inside of the _SYNC_DATA table.
+]]
 function _SYNC.SafeSet(key, value)
+	warn(
+		"[_SYNC] SafeSet is depricated. Use regular table indexing instead. - game."
+			.. debug.info(2, "s")
+			.. " - "
+			.. debug.info(2, "l")
+	)
+
 	if CORE_LOCKED[key] then
 		warn("[_SYNC] Attempt to modify CoreLocked (read-only) key: " .. tostring(key))
 		return
